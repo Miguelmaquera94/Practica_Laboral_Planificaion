@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+Planificacion univercidad autonoma tomas frias
+</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Inter,system-ui,Arial;
+min-height:100vh;
+color:#e5e7eb;
+
+background:
+linear-gradient(rgba(0,0,0,.70),rgba(0,0,0,.70)),
+url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1920');
+
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+
+/* HEADER */
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 40px;
+border-bottom:1px solid rgba(255,255,255,.08);
+background:rgba(0,0,0,.25);
+backdrop-filter:blur(12px);
+}
+
+.logo{
+font-size:22px;
+font-weight:600;
+letter-spacing:.5px;
+}
+
+.user{
+display:flex;
+align-items:center;
+gap:15px;
+font-size:14px;
+}
+
+.logout{
+background:#ef4444;
+border:none;
+padding:10px 14px;
+border-radius:10px;
+color:white;
+cursor:pointer;
+transition:.3s;
+}
+
+.logout:hover{
+background:#dc2626;
+}
+
+/* HERO */
+.hero{
+padding:50px 40px 20px 40px;
+}
+
+.hero h1{
+font-size:38px;
+font-weight:700;
+margin-bottom:10px;
+}
+
+.hero p{
+font-size:16px;
+opacity:.8;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:25px;
+padding:30px 40px 40px 40px;
+}
+
+/* CARD */
+.card{
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(12px);
+border:1px solid rgba(255,255,255,.12);
+padding:25px;
+border-radius:18px;
+transition:.3s;
+box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+
+.card:hover{
+transform:translateY(-5px);
+border-color:rgba(59,130,246,.5);
+}
+
+/* TITLES */
+.card h3{
+font-size:20px;
+margin-bottom:10px;
+}
+
+.card p{
+font-size:14px;
+opacity:.8;
+margin-bottom:20px;
+line-height:1.5;
+}
+
+/* BUTTON */
+.btn{
+display:inline-block;
+padding:12px 16px;
+border-radius:12px;
+background:#3b82f6;
+color:white;
+text-decoration:none;
+font-size:14px;
+transition:.3s;
+}
+
+.btn:hover{
+background:#2563eb;
+}
+
+/* DISABLED */
+.disabled{
+display:inline-block;
+padding:12px 16px;
+border-radius:12px;
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.1);
+opacity:.5;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<div class="logo">
+Planificacion univercidad autonoma tomas frias
+</div>
+
+<div class="user">
+
+<span>
+Bienvenido
+<strong>
+{{ request.user.username }}
+</strong>
+</span>
+
+<form method="POST" action="/logout/">
+
+{% csrf_token %}
+
+<button class="logout" type="submit">
+Salir
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<div class="hero">
+
+<h1>
+UNIDAD
+</h1>
+
+<p>
+Gestiona archivos y módulos del sistema
+</p>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>
+📁 Archivos
+</h3>
+
+<p>
+Visualiza y administra los documentos compartidos del sistema.
+</p>
+
+<a class="btn" href="/archivos/">
+Entrar
+</a>
+
+</div>
+
+<div class="card">
+
+<h3>
+🤖 ChatSIA IA
+</h3>
+
+<p>
+Asistente inteligente integrado para consultas y automatización.
+</p>
+
+<a class="btn" href="/chat/">
+Entrar
+</a>
+
+</div>
+
+{% if perms.users.can_manage_system %}
+
+<div class="card">
+
+<h3>⚙️ Sistema</h3>
+
+<p>
+Configuración del proyecto y usuarios
+</p>
+
+<a class="btn" href="/configuracion/">
+Entrar
+</a>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</body>
+
+</html>

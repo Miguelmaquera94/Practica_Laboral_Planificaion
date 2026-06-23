@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<title>ChatSIA Archivos</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Arial,sans-serif;
+min-height:100vh;
+background:
+linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),
+url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1920');
+background-size:cover;
+background-position:center;
+color:white;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:25px 40px;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+}
+
+.back{
+padding:10px 15px;
+border-radius:10px;
+background:rgba(255,255,255,.12);
+border:1px solid rgba(255,255,255,.2);
+text-decoration:none;
+color:white;
+backdrop-filter:blur(10px);
+}
+
+.main{
+width:80%;
+margin:auto;
+margin-top:20px;
+}
+
+.section{
+margin-bottom:30px;
+}
+
+.section h3{
+margin-bottom:12px;
+font-weight:normal;
+opacity:.9;
+}
+
+input{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+outline:none;
+background:rgba(255,255,255,.15);
+color:white;
+backdrop-filter:blur(10px);
+}
+
+input::placeholder{
+color:rgba(255,255,255,.7);
+}
+
+button{
+margin-top:10px;
+padding:12px 15px;
+border:none;
+border-radius:10px;
+background:#3b82f6;
+color:white;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+background:#2563eb;
+}
+
+.file{
+padding:15px 0;
+border-bottom:1px solid rgba(255,255,255,.15);
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+}
+
+.file-info{
+display:flex;
+flex-direction:column;
+gap:5px;
+}
+
+.file-user{
+font-size:13px;
+opacity:.7;
+}
+
+.actions{
+display:flex;
+gap:10px;
+}
+
+.edit{
+background:#f59e0b;
+}
+
+.delete{
+background:#ef4444;
+}
+
+.pagination{
+margin-top:20px;
+font-size:14px;
+opacity:.9;
+}
+
+.pagination a{
+color:#60a5fa;
+margin:0 5px;
+text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<div class="logo">
+📁 Unidad A Archivos
+</div>
+
+<a class="back" href="{% url 'inicio' %}">
+← Volver
+</a>
+
+</div>
+
+<div class="main">
+
+{% if perms.users.can_upload_files %}
+
+<div class="section">
+
+<h3>Subir archivo</h3>
+
+<form method="POST" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+{{ form.as_p }}
+
+<button type="submit">
+Subir
+</button>
+
+</form>
+
+</div>
+
+{% endif %}
+
+<div class="section">
+
+<h3>Buscar archivo</h3>
+
+<form method="GET">
+
+<input
+type="text"
+name="q"
+value="{{ busqueda }}"
+placeholder="Buscar archivo..."
+>
+
+<button type="submit">
+Buscar
+</button>
+
+</form>
+
+</div>
+
+<div class="section">
+
+<h3>Documentos compartidos</h3>
+
+{% for archivo in page_obj %}
+
+<div class="file">
+
+<div class="file-info">
+
+<div>
+📄 {{ archivo.nombre_archivo }}
+</div>
+
+<div class="file-user">
+Subido por: {{ archivo.user.username }}
+</div>
+
+</div>
+
+<div class="actions">
+
+{% if perms.users.can_edit_files %}
+
+<button class="edit">
+Editar
+</button>
+
+{% endif %}
+
+{% if perms.users.can_delete_files %}
+
+<button class="delete">
+Eliminar
+</button>
+
+{% endif %}
+
+</div>
+
+</div>
+
+{% empty %}
+
+<p>No hay archivos</p>
+
+{% endfor %}
+
+</div>
+
+<div class="pagination">
+
+{% if page_obj.has_previous %}
+
+<a href="{% querystring page=1 %}">
+⏮
+</a>
+
+<a href="{% querystring page=page_obj.previous_page_number %}">
+⬅
+</a>
+
+{% endif %}
+
+Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+
+{% if page_obj.has_next %}
+
+<a href="{% querystring page=page_obj.next_page_number %}">
+➡
+</a>
+
+<a href="{% querystring page=page_obj.paginator.num_pages %}">
+⏭
+</a>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</body>
+</html>

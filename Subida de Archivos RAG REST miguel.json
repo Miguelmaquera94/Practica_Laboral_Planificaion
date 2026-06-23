@@ -1,0 +1,225 @@
+{
+  "name": "Subida de Archivos RAG REST miguel",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "6520836e-e0c3-4ac3-bee1-cdecd4033e4a",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -448,
+        -80
+      ],
+      "id": "7c5e77ee-d6f2-4a96-a379-121b08844618",
+      "name": "Webhook",
+      "webhookId": "6520836e-e0c3-4ac3-bee1-cdecd4033e4a"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "embeddingBatchSize": "=200",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        -96
+      ],
+      "id": "3d0fa251-40aa-4801-b5af-b6b6565e3410",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "id": "kouwn8qEfDJbllUi",
+          "name": "db miguel"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        160,
+        128
+      ],
+      "id": "0fd7f3b3-5a56-4c7f-81af-f9262ffbd1a9",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "1MYOU5ySXW78ozDl",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "nombre",
+                "value": "={{ $('Merge').all()[1].binary.file.fileName }}"
+              },
+              {
+                "name": "id_django",
+                "value": "={{ parseInt($json.body.id) }}"
+              },
+              {
+                "name": "hash_md5",
+                "value": "={{ $('Merge').all()[0].json.md5.toString() }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        384,
+        128
+      ],
+      "id": "42c4194c-e5c1-4cd8-91d5-9ca7427a9f3c",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "e2913030-ad69-46a1-a4e2-044f9b29cd99",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "binaryData": true,
+        "binaryPropertyName": "={{ $binary.file }}",
+        "type": "MD5",
+        "dataPropertyName": "md5"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -176
+      ],
+      "id": "9a2907c6-4447-4582-b607-688277763a88",
+      "name": "Crypto",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        16,
+        -96
+      ],
+      "id": "45251ad5-fd37-4b0e-bde7-8724663adc4c",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Crypto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crypto": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1dd4c32f-9b32-4f1a-b8f5-3f33d4586c4c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d08f6d18a46d0b96558690f7c4c7e60ca9788694bd2a11aac87e434b80bd6aa"
+  },
+  "id": "LqOBnhgD294WMyQQ",
+  "tags": []
+}
